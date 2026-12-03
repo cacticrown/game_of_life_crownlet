@@ -1,0 +1,17 @@
+.{
+    .name = .game_of_life_crownlet,
+    .version = "0.0.0",
+    .fingerprint = 0x35b9dfe3a5f6a793,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .crownlet = .{
+            .url = "git+https://github.com/cacticrown/crownlet#0aac03e0c7885fbd845174697ad17a63c6dbad7b",
+            .hash = "crownlet-0.0.0-meT5cbprAACSGCnh34hzHvbnvz_kj_0GGzlD43ZKnC-Y",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
