@@ -16,6 +16,7 @@ const Game = struct {
     timer: f32 = 0,
     steps: u32 = 0,
     seed_counter: u64 = 1,
+    paused: bool = false,
 
     fn randomize(self: *Game) void {
         var prng = std.Random.DefaultPrng.init(self.seed_counter);
@@ -26,6 +27,22 @@ const Game = struct {
                 cell.* = rng.intRangeLessThan(u8, 0, 100) < 30;
             }
         }
+        self.steps = 0;
+    }
+
+    fn clear(self: *Game) void {
+        for (&self.cells) |*row| {
+            for (row) |*cell| {
+                cell.* = false;
+            }
+        }
+
+        for (&self.new_cells) |*row| {
+            for (row) |*cell| {
+                cell.* = false;
+            }
+        }
+
         self.steps = 0;
     }
 
@@ -54,6 +71,10 @@ const Game = struct {
     }
 
     fn step(self: *Game) void {
+        if (self.paused) {
+            return;
+        }
+
         for (0..grid_height) |y| {
             for (0..grid_width) |x| {
                 const n = self.neighborsAmount(x, y);
@@ -78,7 +99,28 @@ fn update(game: *Game, delta_time: f32) !void {
     }
 
     if (crown.input.keyboard.keyJustPressed(.space)) {
+        game.paused = !game.paused;
+    }
+
+    if (crown.input.keyboard.keyJustPressed(.r)) {
         game.randomize();
+    }
+
+    if (crown.input.keyboard.keyJustPressed(.c)) {
+        game.clear();
+    }
+
+    const cell_x = @as(usize, @intFromFloat(crown.input.mouse.x)) / cell_size;
+    const cell_y = @as(usize, @intFromFloat(crown.input.mouse.y)) / cell_size;
+
+    if (cell_x < grid_width and cell_y < grid_height) {
+        if (crown.input.mouse.buttonPressed(.left)) {
+            game.cells[cell_y][cell_x] = true;
+        }
+
+        if (crown.input.mouse.buttonPressed(.right)) {
+            game.cells[cell_y][cell_x] = false;
+        }
     }
 }
 
