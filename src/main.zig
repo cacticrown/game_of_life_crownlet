@@ -1,12 +1,11 @@
 const std = @import("std");
 const crown = @import("crownlet");
 
-const grid_width = 64;
-const grid_height = 36;
-const cell_size = 10;
+const grid_width = 128;
+const grid_height = 72;
+const cell_size = 6;
 
 const step_seconds: f32 = 0.1;
-const reset_after_steps: u32 = 600;
 
 const cell_png = @embedFile("cell.png");
 
@@ -63,9 +62,6 @@ const Game = struct {
         }
         self.cells = self.new_cells;
         self.steps += 1;
-        if (self.steps >= reset_after_steps) {
-            self.randomize();
-        }
     }
 };
 
@@ -79,6 +75,10 @@ fn update(game: *Game, delta_time: f32) !void {
     while (game.timer >= step_seconds) {
         game.timer -= step_seconds;
         game.step();
+    }
+
+    if (crown.input.keyboard.keyJustPressed(.space)) {
+        game.randomize();
     }
 }
 
